@@ -5,24 +5,19 @@ import { variabelDescriptions } from '../../data/regresiData';
 /**
  * Causal Structure (from LiNGAM output):
  * Exogenous → Mediators → IKTE
- *
- * DIRECT to IKTE  (solid lines):   IKE → IKTE (0.68), TLB → IKTE (0.22)
- * INDIRECT paths (dashed lines):
- *   IIEB → IKE,  IKP → NOISMK,  IPM → TLB
- *   PDRB → IKE,  PDRB → TLB
- *   NOISMK → IKE, NOISMK → TLB
+ * IKTE → Outcomes
  */
 function PathDiagram() {
   return (
     <svg viewBox="0 0 820 480" style={{ width: '100%', maxHeight: 440, display: 'block' }}>
       {/* Layer labels */}
       <text x="80" y="22" textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700" letterSpacing="1.5">EKSOGEN</text>
-      <text x="410" y="22" textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700" letterSpacing="1.5">MEDIATOR</text>
+      <text x="400" y="22" textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700" letterSpacing="1.5">MEDIATOR & TARGET</text>
       <text x="720" y="22" textAnchor="middle" fill="var(--text-muted)" fontSize="10" fontWeight="700" letterSpacing="1.5">OUTCOME</text>
 
       {/* Background columns */}
       <rect x="6" y="32" width="148" height="430" rx="14" fill="rgba(26,101,158,0.03)" />
-      <rect x="280" y="32" width="255" height="430" rx="14" fill="rgba(26,101,158,0.04)" />
+      <rect x="235" y="32" width="335" height="430" rx="14" fill="rgba(26,101,158,0.04)" />
       <rect x="630" y="32" width="180" height="430" rx="14" fill="rgba(22,163,74,0.04)" />
 
       <defs>
@@ -34,47 +29,43 @@ function PathDiagram() {
         </marker>
       </defs>
 
-      {/* ---- DASHED lines (indirect paths — mediator to mediator or exogenous to mediator) ---- */}
-      {lingamEdges.filter(e => e.target !== 'IKTE').map((edge, i) => {
+      {/* ---- ALL lines (drawn as solid arcs or lines based on layout) ---- */}
+      {lingamEdges.map((edge, i) => {
         const src = nodePositions[edge.source];
         const tgt = nodePositions[edge.target];
         if (!src || !tgt) return null;
-        const cx = (src.x + tgt.x) / 2;
-        const cy = Math.min(src.y, tgt.y) - 20;
+        
         const isPos = edge.coefficient >= 0;
-        const thickness = Math.max(1.5, Math.min(Math.abs(edge.coefficient) * 7, 4));
-        return (
-          <g key={`i-${i}`}>
-            <path
-              d={`M ${src.x + 42} ${src.y} Q ${cx} ${cy} ${tgt.x - 42} ${tgt.y}`}
-              fill="none" stroke={isPos ? '#1a659e' : '#FF5A29'}
-              strokeWidth={thickness} strokeDasharray="6 4"
-              markerEnd={isPos ? 'url(#arrowBlue)' : 'url(#arrowGold)'}
-              opacity={0.55}
-            />
-            <rect x={cx - 16} y={cy - 9} width={32} height={16} fill="#fff" rx="4" opacity={0.85} />
-            <text x={cx} y={cy} textAnchor="middle" fill={isPos ? '#1a659e' : '#FF5A29'} fontSize="10" fontWeight="700" dominantBaseline="middle">
-              {edge.coefficient.toFixed(2)}
-            </text>
-          </g>
-        );
-      })}
+        const color = isPos ? '#1a659e' : '#FF5A29';
+        const marker = isPos ? 'url(#arrowBlue)' : 'url(#arrowGold)';
+        const thickness = Math.max(2, Math.min(Math.abs(edge.coefficient) * 4, 6));
+        
+        let pathD = '';
+        let cx, cy;
 
-      {/* ---- SOLID lines (direct to IKTE) ---- */}
-      {lingamEdges.filter(e => e.target === 'IKTE').map((edge, i) => {
-        const src = nodePositions[edge.source];
-        const tgt = nodePositions[edge.target];
-        if (!src || !tgt) return null;
+        // If nodes are on the same x axis or directly connected horizontally
+        if (Math.abs(src.y - tgt.y) < 20 || Math.abs(src.x - tgt.x) > 300) {
+          pathD = `M ${src.x + 42} ${src.y} L ${tgt.x - 42} ${tgt.y}`;
+          cx = (src.x + tgt.x) / 2;
+          cy = (src.y + tgt.y) / 2;
+        } else {
+          // Add a slight curve for paths to avoid overlap
+          cx = (src.x + tgt.x) / 2;
+          cy = (src.y + tgt.y) / 2 - 20;
+          pathD = `M ${src.x + 42} ${src.y} Q ${cx} ${cy} ${tgt.x - 42} ${tgt.y}`;
+        }
+
         return (
-          <g key={`d-${i}`}>
-            <line
-              x1={src.x + 42} y1={src.y}
-              x2={tgt.x - 42} y2={tgt.y}
-              stroke="#1a659e" strokeWidth={Math.max(3, edge.coefficient * 6)}
-              markerEnd="url(#arrowBlue)" opacity={0.9}
+          <g key={`edge-${i}`}>
+            <path
+              d={pathD}
+              fill="none" stroke={color}
+              strokeWidth={thickness}
+              markerEnd={marker}
+              opacity={0.8}
             />
-            <rect x={(src.x + tgt.x) / 2 - 18} y={(src.y + tgt.y) / 2 - 10} width={36} height={18} fill="#fff" rx="5" opacity={0.92} />
-            <text x={(src.x + tgt.x) / 2} y={(src.y + tgt.y) / 2} textAnchor="middle" fill="#1a659e" fontSize="11" fontWeight="800" dominantBaseline="middle">
+            <rect x={cx - 18} y={cy - 10} width={36} height={20} fill="#fff" rx="4" opacity={0.9} />
+            <text x={cx} y={cy + 1} textAnchor="middle" fill={color} fontSize="11" fontWeight="800" dominantBaseline="middle">
               {edge.coefficient.toFixed(2)}
             </text>
           </g>
@@ -85,18 +76,28 @@ function PathDiagram() {
       {Object.entries(nodePositions).map(([name, pos]) => {
         const isOutcome = pos.layer === 'outcome';
         const isMed = pos.layer === 'mediating';
-        const bg = isOutcome ? '#16a34a' : isMed ? '#1a659e' : '#ffffff';
-        const textColor = (isOutcome || isMed) ? '#ffffff' : '#1e293b';
-        const stroke = isOutcome ? '#16a34a' : isMed ? '#1a659e' : '#c8d8e8';
+        const isMed2 = pos.layer === 'mediating2'; // IKTE
+        
+        let bg = '#ffffff';
+        let stroke = '#c8d8e8';
+        let textColor = '#1e293b';
+        let strokeW = 2;
+        
+        if (isMed2) { bg = '#1a659e'; textColor = '#ffffff'; strokeW = 0; }
+        else if (isMed) { bg = '#f8fafc'; stroke = '#1a659e'; textColor = '#1a659e'; strokeW = 2; }
+        else if (isOutcome) { bg = '#16a34a'; textColor = '#ffffff'; strokeW = 0; }
+        
+        const desc = variabelDescriptions[name]?.split(' ').slice(0, 2).join(' ') || name;
+
         return (
           <g key={name}>
-            <rect x={pos.x - 42} y={pos.y - 22} width={84} height={44} rx="10"
-              fill={bg} stroke={stroke} strokeWidth={isOutcome || isMed ? 0 : 2}
-              style={{ filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.08))' }}
+            <rect x={pos.x - 44} y={pos.y - 24} width={88} height={48} rx="12"
+              fill={bg} stroke={stroke} strokeWidth={strokeW}
+              style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.06))' }}
             />
-            <text x={pos.x} y={pos.y + 1} textAnchor="middle" fill={textColor} fontSize="14" fontWeight="800">{name}</text>
-            <text x={pos.x} y={pos.y + 16} textAnchor="middle" fill={isOutcome || isMed ? 'rgba(255,255,255,0.75)' : 'var(--text-muted)'} fontSize="8.5" fontWeight="600">
-              {variabelDescriptions[name]?.split(' ').slice(0, 2).join(' ')}
+            <text x={pos.x} y={pos.y + 2} textAnchor="middle" fill={textColor} fontSize="15" fontWeight="800">{name}</text>
+            <text x={pos.x} y={pos.y + 16} textAnchor="middle" fill={isMed2 || isOutcome ? 'rgba(255,255,255,0.85)' : 'var(--text-muted)'} fontSize="9" fontWeight="600">
+              {desc}
             </text>
           </g>
         );
@@ -119,17 +120,17 @@ export default function AnalisisJalur() {
       <div className="card animate-in" style={{ marginBottom: 16 }}>
         <div className="card-header">
           <div>
-            <div className="card-title">Diagram Jalur Kausal — LiNGAM (Linear Non-Gaussian Acyclic Model)</div>
-            <div className="card-subtitle">Garis penuh = jalur langsung (direct), garis putus-putus = jalur tidak langsung (indirect)</div>
+            <div className="card-title">Diagram Jalur Kausal — Dampak IKTE</div>
+            <div className="card-subtitle">Pengaruh Eksogen (NOISMK, PDRB) melalui Mediator terhadap IKTE dan Dampak Lanjutannya</div>
           </div>
           <div style={{ display: 'flex', gap: 14, fontSize: 11, color: 'var(--text-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
               <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#1a659e" strokeWidth="2.5" /></svg>
-              Langsung (Direct)
+              Jalur Pengaruh Positif
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#1a659e" strokeWidth="2" strokeDasharray="5 3" /></svg>
-              Tidak Langsung
+              <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#FF5A29" strokeWidth="2.5" /></svg>
+              Jalur Pengaruh Negatif
             </span>
           </div>
         </div>

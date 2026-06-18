@@ -1,14 +1,13 @@
 // Data from Linear Non-Gaussian Acyclic Model (LiNGAM)
 export const lingamEdges = [
-  { source: "IKE", target: "IKTE", coefficient: 0.6822, type: "direct" },
+  { source: "NOISMK", target: "TLB", coefficient: 0.8405, type: "indirect" },
+  { source: "NOISMK", target: "IKE", coefficient: 0.3649, type: "indirect" },
+  { source: "PDRB", target: "IKE", coefficient: 0.4811, type: "indirect" },
   { source: "TLB", target: "IKTE", coefficient: 0.2234, type: "direct" },
-  { source: "NOISMK", target: "IKE", coefficient: 0.4367, type: "indirect" },
-  { source: "PDRB", target: "IKE", coefficient: 0.3282, type: "indirect" },
-  { source: "IIEB", target: "IKE", coefficient: 0.1542, type: "indirect" },
-  { source: "IPM", target: "TLB", coefficient: 0.1893, type: "indirect" },
-  { source: "IKP", target: "NOISMK", coefficient: 0.2156, type: "indirect" },
-  { source: "PDRB", target: "TLB", coefficient: 0.3891, type: "indirect" },
-  { source: "NOISMK", target: "TLB", coefficient: 0.2765, type: "indirect" },
+  { source: "IKE", target: "IKTE", coefficient: 0.6822, type: "direct" },
+  { source: "IKTE", target: "KEBTT", coefficient: -0.3923, type: "outcome" },
+  { source: "IKTE", target: "IIEB", coefficient: 4.6257, type: "outcome" },
+  { source: "IKTE", target: "IKP", coefficient: 1.5048, type: "outcome" }
 ];
 
 export const directEffects = [
@@ -42,12 +41,12 @@ export const lingamVariables = ["IIEB", "IKE", "IKP", "IPM", "TLB", "PDRB", "NOI
 
 // Node positions for path diagram
 export const nodePositions = {
-  IIEB: { x: 80, y: 80, layer: "exogenous" },
-  IKP: { x: 80, y: 200, layer: "exogenous" },
-  IPM: { x: 80, y: 320, layer: "exogenous" },
-  PDRB: { x: 80, y: 440, layer: "exogenous" },
-  NOISMK: { x: 380, y: 140, layer: "mediating" },
-  TLB: { x: 380, y: 340, layer: "mediating" },
-  IKE: { x: 380, y: 240, layer: "mediating" },
-  IKTE: { x: 680, y: 240, layer: "outcome" }
+  NOISMK: { x: 80, y: 120, layer: "exogenous" },
+  PDRB: { x: 80, y: 360, layer: "exogenous" },
+  TLB: { x: 300, y: 120, layer: "mediating" },
+  IKE: { x: 300, y: 360, layer: "mediating" },
+  IKTE: { x: 500, y: 240, layer: "mediating2" },
+  KEBTT: { x: 720, y: 80, layer: "outcome" },
+  IIEB: { x: 720, y: 240, layer: "outcome" },
+  IKP: { x: 720, y: 400, layer: "outcome" }
 };
