@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Chart as ChartJS, LinearScale, PointElement, LineElement, Tooltip as CTooltip, Legend as CLegend } from 'chart.js';
+import { Chart as ChartJS, LinearScale, PointElement, LineElement, LineController, ScatterController, Tooltip as CTooltip, Legend as CLegend } from 'chart.js';
 import { Scatter } from 'react-chartjs-2';
 import { koefisienRegresi, regresiData, ringkasanModel, aktualVsFitted } from '../../data/regresiData';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, ReferenceLine } from 'recharts';
+import { BarChart, Bar, Cell, XAxis, YAxis, ResponsiveContainer, Tooltip, ReferenceLine } from 'recharts';
 
-ChartJS.register(LinearScale, PointElement, LineElement, CTooltip, CLegend);
+ChartJS.register(LinearScale, PointElement, LineElement, LineController, ScatterController, CTooltip, CLegend);
 
 // Add IKE row (significant p=0.000) to coefficient table
 const koefisienLengkap = [
@@ -148,7 +148,7 @@ export default function AnalisisRegresi() {
                   <Tooltip formatter={v => v.toFixed(4)} contentStyle={{ borderRadius: 8, fontSize: 12, border: '1px solid #e0e8f0' }} />
                   <ReferenceLine y={0} stroke="#FF5A29" strokeDasharray="4 4" />
                   <Bar dataKey="residual" name="Residual" radius={[3, 3, 0, 0]} barSize={14}>
-                    {residualData.map((d, i) => <rect key={i} fill={d.fill} />)}
+                    {residualData.map((d, i) => <Cell key={i} fill={d.fill} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
