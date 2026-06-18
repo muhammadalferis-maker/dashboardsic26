@@ -46,3 +46,22 @@ export const ndcTargets = {
   pertumbuhan: { target2030: 5500000, label: "Target NTM 2030: Rp 5.5 T" },
   konsumsi: { target2030: 650000000, label: "Target Efisiensi 2030: 650 PJ" }
 };
+
+// MAPE computation: Mean Absolute Percentage Error
+export function computeMAPE(aktualKey, prediksiKey) {
+  const pairs = timeSeriesData.filter(
+    d => d[aktualKey] != null && d[prediksiKey] != null && d[aktualKey] !== 0
+  );
+  if (pairs.length === 0) return null;
+  const sum = pairs.reduce((acc, d) => {
+    return acc + Math.abs((d[aktualKey] - d[prediksiKey]) / d[aktualKey]);
+  }, 0);
+  return ((sum / pairs.length) * 100).toFixed(2);
+}
+
+// Pre-computed MAPE values per variable
+export const mapeValues = {
+  emisi:       computeMAPE('aktualEmisi',        'prediksiEmisi'),
+  pertumbuhan: computeMAPE('aktualPertumbuhan',   'prediksiPertumbuhan'),
+  konsumsi:    computeMAPE('aktualKonsumsi',      'prediksiKonsumsi'),
+};

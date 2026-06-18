@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Area, ComposedChart, Legend } from 'recharts';
-import { timeSeriesData, ndcTargets } from '../../data/timeseriesData';
+import { timeSeriesData, ndcTargets, mapeValues } from '../../data/timeseriesData';
 import { formatShort } from '../../utils/helpers';
 
 const subTabs = [
@@ -157,7 +157,7 @@ export default function ProyeksiForecast() {
             </div>
           </div>
 
-          {/* Model Info */}
+          {/* Info Model + MAPE */}
           <div className="card animate-in">
             <div className="card-title" style={{ marginBottom: 10 }}>Info Model</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -172,6 +172,30 @@ export default function ProyeksiForecast() {
                   <span style={{ color: 'var(--text-secondary)', fontWeight: 600, textAlign: 'right' }}>{r.v}</span>
                 </div>
               ))}
+
+              {/* MAPE Row */}
+              {(() => {
+                const mape = parseFloat(mapeValues[activeSubTab]);
+                const mapeColor = mape < 10 ? 'var(--success)' : mape < 20 ? 'var(--warning)' : 'var(--red)';
+                const mapeBg   = mape < 10 ? 'var(--success-bg)' : mape < 20 ? 'var(--warning-bg)' : 'var(--danger-bg)';
+                const mapeGrade = mape < 10 ? 'Sangat Baik' : mape < 20 ? 'Baik' : 'Cukup';
+                return (
+                  <div style={{ marginTop: 8, padding: '10px 12px', background: mapeBg, borderRadius: 10, border: `1px solid ${mapeColor}22` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>MAPE Model</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: mapeColor, background: 'rgba(255,255,255,0.7)', padding: '2px 8px', borderRadius: 20 }}>{mapeGrade}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                      <span style={{ fontSize: 22, fontWeight: 800, color: mapeColor }}>{mapeValues[activeSubTab]}%</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>Mean Abs. % Error</span>
+                    </div>
+                    <div style={{ marginTop: 6, height: 4, background: 'rgba(0,0,0,0.06)', borderRadius: 4, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${Math.min(mape * 3, 100)}%`, background: mapeColor, borderRadius: 4, transition: 'width 0.8s ease' }} />
+                    </div>
+                    <div style={{ marginTop: 4, fontSize: 10, color: 'var(--text-muted)' }}>Threshold: &lt;10% sangat baik · &lt;20% baik</div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
